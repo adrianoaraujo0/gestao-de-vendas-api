@@ -1,0 +1,54 @@
+services:
+  db:
+    image: mysql:8.0.43-bookworm
+    container_name: mysql_db
+    ports:
+      - "3306:3306"
+    restart: always
+    environment:
+      MYSQL_USER: gvendas
+      MYSQL_PASSWORD: gvendas
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: gvendas_db
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gvendas-network
+  jaeger:
+    image: jaegertracing/all-in-one:1.21.0
+    container_name: jaeger
+    ports:
+      - "5775:5775/udp"
+      - "6831:6831/udp"
+      - "6832:6832/udp"
+      - "5778:5778"
+      - "16686:16686"
+      - "14268:14268"
+      - "14250:14250"
+      - "9411:9411"
+
+#  api:
+#    build: .
+#    container_name: gvendas-app
+#    ports:
+#      - "8080:8080"
+#    restart: always
+#    environment:
+#      SPRING_PROFILES_ACTIVE: docker
+#      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/gvendas_db
+#      SPRING_DATASOURCE_USERNAME: gvendas
+#      SPRING_DATASOURCE_PASSWORD: gvendas
+#    depends_on:
+#      db:
+#        condition: service_healthy
+#    networks: # <-- ADICIONADO
+#      - gvendas-network
+#    volumes:
+#      - .:/api
+
+networks:
+  gvendas-network:
+    driver: bridge
